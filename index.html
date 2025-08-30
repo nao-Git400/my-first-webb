@@ -1,0 +1,52 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Click the Target!</title>
+  <style>
+    body { margin:0; font-family:sans-serif; display:grid; place-items:center; height:100vh; }
+    #info{ position:fixed; top:10px; left:10px; background:#fff8; padding:8px 12px; border-radius:8px;}
+    canvas{ border:2px solid #333; touch-action:none; }
+  </style>
+</head>
+<body>
+  <div id="info">スコア: <span id="score">0</span> / 時間: <span id="time">30</span>秒（丸をクリック！）</div>
+  <canvas id="c" width="500" height="500"></canvas>
+  <script>
+    const c = document.getElementById('c'), x = c.getContext('2d');
+    const scoreEl = document.getElementById('score'), timeEl = document.getElementById('time');
+    let score=0, t=30, target={x:250,y:250,r:25,vx:3,vy:2}, timer, running=true;
+
+    function rand(min,max){ return Math.random()*(max-min)+min; }
+    function resetTarget(){
+      target.x = rand(50,450); target.y = rand(50,450);
+      target.vx = rand(-4,4)||2; target.vy = rand(-4,4)||-2;
+    }
+    function draw(){
+      if(!running) return;
+      x.clearRect(0,0,500,500);
+      // move
+      target.x += target.vx; target.y += target.vy;
+      if(target.x<20||target.x>480) target.vx*=-1;
+      if(target.y<20||target.y>480) target.vy*=-1;
+      // target
+      x.beginPath(); x.arc(target.x,target.y,target.r,0,Math.PI*2); x.fill();
+      requestAnimationFrame(draw);
+    }
+    c.addEventListener('click', e=>{
+      if(!running) return;
+      const r = c.getBoundingClientRect();
+      const px = e.clientX - r.left, py = e.clientY - r.top;
+      const hit = Math.hypot(px-target.x, py-target.y) <= target.r;
+      if(hit){ score++; scoreEl.textContent=score; resetTarget(); }
+    });
+    function countdown(){
+      timer = setInterval(()=>{
+        t--; timeEl.textContent=t;
+        if(t<=0){ clearInterval(timer); running=false; alert(`終了！スコア: ${score}`); }
+      },1000);
+    }
+    resetTarget(); draw(); countdown();
+  </script>
+</body>
+</html>
